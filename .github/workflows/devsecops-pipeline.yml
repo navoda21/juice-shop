@@ -16,17 +16,16 @@ jobs:
           node-version: 24
       - run: npm install
       - run: npm run build --if-present
- 
+
   sast:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run Semgrep
-        uses: semgrep/semgrep-action@v1
+      - uses: actions/setup-python@v5
         with:
-          config: >-
-            p/javascript
-            p/typescript
-            p/nodejs
-            p/owasp-top-ten
-            p/secrets
+          python-version: '3.11'
+      - name: Install Semgrep
+        run: pip install semgrep
+      - name: Run Semgrep (fails on findings)
+        run: |
+          semgrep --config p/javascript --config p/typescript --config p/nodejs --config p/owasp-top-ten --config p/secrets --error --metrics=off --exclude node_modules --exclude frontend/node_modules .
