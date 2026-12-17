@@ -16,3 +16,17 @@ jobs:
           node-version: 24
       - run: npm install
       - run: npm run build --if-present
+ 
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/javascript
+            p/typescript
+            p/nodejs
+            p/owasp-top-ten
+            p/secrets
