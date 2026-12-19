@@ -29,3 +29,15 @@ jobs:
       - name: Run Semgrep (fails on findings)
         run: |
           semgrep --config p/javascript --config p/typescript --config p/nodejs --config p/owasp-top-ten --config p/secrets --error --metrics=off --exclude node_modules --exclude frontend/node_modules .
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install
+      - name: Run npm audit (fails on high/critical)
+        run: npm audit --audit-level=high
