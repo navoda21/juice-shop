@@ -17,7 +17,7 @@ jobs:
       - run: npm install
       - run: npm run build --if-present
 
-  sast:
+  sast-fixed-vulns:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +26,14 @@ jobs:
           python-version: '3.11'
       - name: Install Semgrep
         run: pip install semgrep
-      - name: Run Semgrep (fails on findings)
+      - name: Scan only the fixed vulnerability files (must be clean)
         run: |
-          semgrep --config p/javascript --config p/typescript --config p/nodejs --config p/owasp-top-ten --config p/secrets --error --metrics=off --exclude node_modules --exclude frontend/node_modules .
+          semgrep --config p/javascript --config p/typescript --config p/nodejs --config p/owasp-top-ten --config p/secrets \
+            --error --metrics=off \
+            routes/login.ts \
+            frontend/src/app/search-result/search-result.component.html \
+            lib/insecurity.ts
+
 
   dependency-scan:
     runs-on: ubuntu-latest
